@@ -179,21 +179,49 @@ impl eframe::App for App {
         while let Ok(message) = self.events.try_recv() {
             self.set_status(message);
         }
+        let mut visuals = egui::Visuals::dark();
+        visuals.window_fill = egui::Color32::from_rgb(24, 31, 43);
+        visuals.panel_fill = egui::Color32::from_rgb(17, 23, 34);
+        visuals.faint_bg_color = egui::Color32::from_rgb(28, 38, 52);
+        visuals.widgets.noninteractive.bg_fill = egui::Color32::from_rgb(28, 38, 52);
+        visuals.widgets.inactive.bg_fill = egui::Color32::from_rgb(33, 47, 62);
+        visuals.widgets.hovered.bg_fill = egui::Color32::from_rgb(44, 67, 82);
+        visuals.widgets.active.bg_fill = egui::Color32::from_rgb(49, 154, 132);
+        visuals.selection.bg_fill = egui::Color32::from_rgb(46, 126, 111);
+        ctx.set_visuals(visuals);
+        let mut style = (*ctx.style()).clone();
+        style.spacing.item_spacing = egui::vec2(10.0, 9.0);
+        style.spacing.button_padding = egui::vec2(13.0, 8.0);
+        style.visuals.widgets.inactive.corner_radius = egui::CornerRadius::same(7);
+        style.visuals.widgets.hovered.corner_radius = egui::CornerRadius::same(7);
+        style.visuals.widgets.active.corner_radius = egui::CornerRadius::same(7);
+        ctx.set_style(style);
         ctx.request_repaint_after(Duration::from_millis(300));
-        egui::TopBottomPanel::top("header").show(ctx, |ui| {
-            ui.horizontal(|ui| {
-                ui.heading("TelegramBackup");
-                ui.label(
-                    egui::RichText::new("RUST PORT · v4 compatible")
-                        .small()
-                        .color(egui::Color32::from_rgb(90, 190, 210)),
-                );
+        egui::TopBottomPanel::top("header")
+            .frame(
+                egui::Frame::new()
+                    .fill(egui::Color32::from_rgb(14, 19, 29))
+                    .inner_margin(egui::Margin::symmetric(18, 14)),
+            )
+            .show(ctx, |ui| {
+                ui.horizontal(|ui| {
+                    ui.heading(
+                        egui::RichText::new("◈ TelegramBackup")
+                            .color(egui::Color32::from_rgb(57, 211, 153)),
+                    );
+                    ui.label(
+                        egui::RichText::new("NATIVE RUST · v4 COMPATIBLE")
+                            .small()
+                            .color(egui::Color32::from_rgb(140, 157, 178)),
+                    );
+                });
             });
-        });
-        egui::CentralPanel::default().show(ctx, |ui| {
+        egui::CentralPanel::default()
+            .frame(egui::Frame::central_panel(&ctx.style()).inner_margin(egui::Margin::symmetric(24, 20)))
+            .show(ctx, |ui| {
             ui.add_space(8.0);
-            ui.label(egui::RichText::new("Backup dashboard").size(22.0).strong());
-            ui.label("Native Rust preview — settings and deduplication reuse the existing v4 profile files.");
+            ui.label(egui::RichText::new("Backup dashboard").size(28.0).strong());
+            ui.label(egui::RichText::new("A faster native foundation — settings, history, and deduplication reuse the existing v4 profile files.").color(egui::Color32::from_rgb(151, 163, 181)));
             ui.add_space(12.0);
             egui::Grid::new("credentials").num_columns(2).spacing([10.0, 8.0]).show(ui, |ui| {
                 ui.label("Bot token");
